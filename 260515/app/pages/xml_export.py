@@ -30,10 +30,12 @@ def _build_xml(namespace: str, rows: list[dict]) -> str:
 
 def render():
     st.title("📄 MyBatis XML Export")
-    st.caption("TUNED_TEST = PASS 인 SQL을 SPACE_NM(namespace) 기준으로 묶어 XML을 생성합니다.")
+    st.caption("TUNED_TEST = PASS 인 SQL을 namespace 기준으로 선택해 XML을 생성합니다.")
 
-    if st.button("🔄 새로고침"):
-        st.rerun()
+    col_refresh, _ = st.columns([1, 9])
+    with col_refresh:
+        if st.button("🔄 새로고침"):
+            st.rerun()
 
     try:
         rows = get_tuned_pass_sqls()
@@ -49,11 +51,20 @@ def render():
     for r in rows:
         grouped[r.get("SPACE_NM", "(없음)").strip()].append(r)
 
-    st.success(f"총 {len(rows)}건 / {len(grouped)}개 namespace 로드 완료")
+    namespaces = sorted(grouped.keys())
+
+    col_sel, col_info = st.columns([3, 1])
+    with col_sel:
+        selected_ns = st.selectbox(
+            "Namespace 선택",
+            options=namespaces,
+            format_func=lambda ns: f"{ns}  ({len(grouped[ns])}개 SQL)",
+        )
+    with col_info:
+        st.metric("전체 namespace", len(namespaces))
+
     st.markdown("---")
 
-    for ns in sorted(grouped.keys()):
-        ns_rows = grouped[ns]
-        with st.expander(f"**{ns}** ({len(ns_rows)}개 SQL)", expanded=True):
-            xml_text = _build_xml(ns, ns_rows)
-            st.code(xml_text, language="xml")
+    if selected_ns:
+        xml_text = _build_xml(selected_ns, grouped[selected_ns])
+        st.code(xml_text, language="xml")
