@@ -67,7 +67,7 @@ def render():
 
     origin_sql = detail.get("EDIT_FR_SQL") or detail.get("FR_SQL_TEXT") or "(없음)"
     bind_sql   = detail.get("BIND_SQL")    or "(없음)"
-    to_sql     = detail.get("TO_SQL_TEXT") or "(없음)"
+    to_sql     = detail.get("TEST_SQL")     or "(없음)"
 
     col1, col2, col3 = st.columns(3)
     with col1:
